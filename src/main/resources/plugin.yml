@@ -1,0 +1,25 @@
+name: lwTitles
+version: "${version}"
+main: mc.mariartizzl.lwtitles.LwTitlesPlugin
+api-version: '1.21.11'
+description: Titles with economy integration
+author: mariartizzl
+softdepend:
+  - Vault
+  - PlaceholderAPI
+  - PlayerPoints
+commands:
+  lwtitles:
+    description: Main lwTitles command
+    usage: /lwtitles
+    aliases:
+      - titles
+      - lwt
+    permission: lwtitles.use
+permissions:
+  lwtitles.use:
+    description: Allows use of /lwtitles
+    default: true
+  lwtitles.admin:
+    description: Admin access to lwTitles
+    default: op

@@ -1,0 +1,41 @@
+titles:
+  newcomer:
+    display: "<green>Новичок</green>"
+    suffix: " <green>[Новичок]</green>"
+    description:
+      - "<gray>Стартовый титул для всех.</gray>"
+    icon: OAK_SAPLING
+    rarity: common
+    category: general
+    cost: 0.0
+    currency: free
+    permission: ""
+    duration: permanent
+    order: 1
+    default: true
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  vip:
+    display: "<gold>VIP</gold>"
+    suffix: " <gold>[VIP]</gold>"
+    description:
+      - "<gray>Золотой титул.</gray>"
+    icon: GOLD_INGOT
+    rarity: rare
+    category: general
+    cost: 1000.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 10
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop

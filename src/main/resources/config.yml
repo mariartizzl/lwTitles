@@ -1,0 +1,52 @@
+language: ru
+
+storage:
+  # sqlite или mysql
+  type: sqlite
+  sqlite-file: data.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: lwtitles
+    username: root
+    password: ""
+    use-ssl: false
+
+display:
+  chat: true
+  tab: true
+  tab-refresh-ticks: 10
+  cleanup-interval-seconds: 60
+  # {name} - ник, {suffix} - титул, {message} - сообщение
+  chat-format: "{name}{suffix}<gray>: </gray>{message}"
+  empty-title: ""
+
+animation:
+  enabled: true
+
+gui:
+  fill: GRAY_STAINED_GLASS_PANE
+  prev-slot: 45
+  remove-slot: 48
+  close-slot: 49
+  next-slot: 53
+
+categories:
+  general:
+    display: "<white>Общие</white>"
+    icon: CHEST
+    order: 1
+
+rarities:
+  common:
+    display: "<gray>Обычный</gray>"
+    order: 1
+  rare:
+    display: "<aqua>Редкий</aqua>"
+    order: 2
+  epic:
+    display: "<light_purple>Эпический</light_purple>"
+    order: 3
+  legendary:
+    display: "<gold>Легендарный</gold>"
+    order: 4
