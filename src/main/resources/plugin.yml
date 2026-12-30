@@ -4,6 +4,9 @@ main: mc.mariartizzl.lwtitles.LwTitlesPlugin
 api-version: '1.21.11'
 description: Titles with economy integration
 author: mariartizzl
+libraries:
+  - org.xerial:sqlite-jdbc:3.55.0.0
+  - com.mysql:mysql-connector-j:26.10.0
 softdepend:
   - Vault
   - PlaceholderAPI

@@ -3,7 +3,7 @@
 ![Paper](https://img.shields.io/badge/Paper-1.21.11-2b7a78?style=flat-square)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.3.21-7f52ff?style=flat-square&logo=kotlin&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ed8b00?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.1-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 Плагин титулов для Paper 1.21.11. Титул ставится после ника и настраивается под свой сервер: валюта, срок, редкость, категория, иконка. Игрок выбирает его в меню, титул виден в чате, таб-листе и через плейсхолдеры. Админ редактирует титулы прямо в игре.
@@ -23,7 +23,7 @@
 
 ## Установка
 
-1. Скачай `lwTitles-1.0.0.jar` из релизов.
+1. Скачай `lwTitles-1.0.1.jar` из релизов.
 2. Положи в `plugins/`.
 3. Перезапусти сервер.
 4. Открой `/titles`.

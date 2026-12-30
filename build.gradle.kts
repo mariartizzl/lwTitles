@@ -21,8 +21,6 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("org.black_ixx:playerpoints:3.3.5")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
-    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
-    implementation("com.mysql:mysql-connector-j:26.10.0")
 }
 
 kotlin {
