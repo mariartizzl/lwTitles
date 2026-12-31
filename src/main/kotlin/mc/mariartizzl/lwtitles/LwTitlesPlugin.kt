@@ -69,6 +69,7 @@ class LwTitlesPlugin : JavaPlugin() {
         render.start()
         input = ChatInputManager(this)
         menus = MenuManager(this, settings, messages, registry, titleService, economy, input)
+        menus.startAnimation(this)
 
         server.pluginManager.registerEvents(render, this)
         server.pluginManager.registerEvents(input, this)
@@ -97,6 +98,7 @@ class LwTitlesPlugin : JavaPlugin() {
     }
 
     override fun onDisable() {
+        if (::menus.isInitialized) menus.stopAnimation()
         if (::render.isInitialized) render.stop()
         if (::titleService.isInitialized) titleService.shutdown()
         runCatching { placeholderHook?.unregister() }
@@ -110,6 +112,7 @@ class LwTitlesPlugin : JavaPlugin() {
         registry.load()
         economy.setup()
         render.start()
+        menus.startAnimation(this)
         for (player in Bukkit.getOnlinePlayers()) render.refresh(player)
     }
 }

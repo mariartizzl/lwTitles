@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without v prefix, matches gradle.properties'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Resolve version
+        id: ver
+        run: |
+          VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew shadowJar --no-daemon
+      - name: Extract changelog
+        id: changelog
+        run: |
+          python3 - <<'PY'
+          import re
+          v = "${{ steps.ver.outputs.version }}"
+          text = open('CHANGELOG.en.md', encoding='utf-8').read()
+          m = re.search(r'^## ' + re.escape(v) + r'\s*\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+          body = m.group(1).strip() if m else text
+          open('release-notes.md', 'w', encoding='utf-8').write(body)
+          PY
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: lwTitles ${{ steps.ver.outputs.version }}
+          body_path: release-notes.md
+          files: build/libs/lwTitles-${{ steps.ver.outputs.version }}.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ] || [ -z "$MODRINTH_PROJECT_ID" ]; then
+            echo "Modrinth secrets not set, skipping"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          version = os.environ['VERSION']
+          changelog = open('release-notes.md', encoding='utf-8').read()
+          data = {
+              'name': f'lwTitles {version}',
+              'version_number': version,
+              'changelog': changelog,
+              'dependencies': [],
+              'game_versions': ['1.21.11'],
+              'version_type': 'release',
+              'loaders': ['paper', 'spigot'],
+              'featured': False,
+              'project_id': os.environ['MODRINTH_PROJECT_ID'],
+              'file_parts': ['file'],
+              'primary_file': 'file',
+          }
+          cmd = [
+              'curl', '-sS', '--fail-with-body', '-X', 'POST', 'https://api.modrinth.com/v2/version',
+              '-H', 'Authorization: Bearer ' + os.environ['MODRINTH_TOKEN'],
+              '-H', 'User-Agent: mariartizzl/lwTitles/' + version,
+              '-F', 'data=' + json.dumps(data),
+              '-F', f'file=@build/libs/lwTitles-{version}.jar;type=application/java-archive',
+          ]
+          subprocess.run(cmd, check=True)
+          PY

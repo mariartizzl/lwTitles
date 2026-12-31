@@ -19,6 +19,106 @@ titles:
       frames: []
       interval: 10
       mode: loop
+  citizen:
+    display: "<white>Житель</white>"
+    suffix: " <white>[Житель]</white>"
+    description:
+      - "<gray>Первый шаг на сервере.</gray>"
+    icon: BRICK
+    rarity: common
+    category: general
+    cost: 250.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 2
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  miner:
+    display: "<yellow>Шахтёр</yellow>"
+    suffix: " <yellow>[Шахтёр]</yellow>"
+    description:
+      - "<gray>Для тех, кто не вылезает из пещер.</gray>"
+    icon: IRON_PICKAXE
+    rarity: common
+    category: general
+    cost: 500.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 3
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  farmer:
+    display: "<green>Фермер</green>"
+    suffix: " <green>[Фермер]</green>"
+    description:
+      - "<gray>Урожай собран, титул получен.</gray>"
+    icon: WHEAT
+    rarity: common
+    category: general
+    cost: 400.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 4
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  trader:
+    display: "<gold>Торговец</gold>"
+    suffix: " <gold>[Торговец]</gold>"
+    description:
+      - "<gray>Золото любит тишину и точный счёт.</gray>"
+    icon: EMERALD
+    rarity: rare
+    category: general
+    cost: 1500.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 5
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  builder:
+    display: "<aqua>Строитель</aqua>"
+    suffix: " <aqua>[Строитель]</aqua>"
+    description:
+      - "<gray>Камень, лес и прямые углы.</gray>"
+    icon: SCAFFOLDING
+    rarity: rare
+    category: general
+    cost: 1200.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 6
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
   vip:
     display: "<gold>VIP</gold>"
     suffix: " <gold>[VIP]</gold>"
@@ -26,12 +126,247 @@ titles:
       - "<gray>Золотой титул.</gray>"
     icon: GOLD_INGOT
     rarity: rare
-    category: general
+    category: ranks
     cost: 1000.0
     currency: vault
     permission: ""
     duration: permanent
     order: 10
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  premium:
+    display: "<gradient:#ffd700:#ff8c00>Premium</gradient>"
+    suffix: " <gradient:#ffd700:#ff8c00>[Premium]</gradient>"
+    description:
+      - "<gray>Для постоянных игроков.</gray>"
+    icon: GOLDEN_APPLE
+    rarity: epic
+    category: ranks
+    cost: 2500.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 11
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  deluxe:
+    display: "<gradient:#00e5ff:#7c4dff>Deluxe</gradient>"
+    suffix: " <gradient:#00e5ff:#7c4dff>[Deluxe]</gradient>"
+    description:
+      - "<gray>Яркий и заметный.</gray>"
+    icon: DIAMOND
+    rarity: epic
+    category: ranks
+    cost: 4000.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 12
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  legend:
+    display: "<gradient:#ff4500:#ffd700>Легенда</gradient>"
+    suffix: " <gradient:#ff4500:#ffd700>[Легенда]</gradient>"
+    description:
+      - "<gray>Только для избранных.</gray>"
+    icon: NETHER_STAR
+    rarity: legendary
+    category: ranks
+    cost: 7500.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 13
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  patron:
+    display: "<gradient:#ff69b4:#ff1493>Покровитель</gradient>"
+    suffix: " <gradient:#ff69b4:#ff1493>[Покровитель]</gradient>"
+    description:
+      - "<gray>Поддержка сервера и красивый бейдж.</gray>"
+    icon: HEART_OF_THE_SEA
+    rarity: legendary
+    category: ranks
+    cost: 500.0
+    currency: playerpoints
+    permission: ""
+    duration: permanent
+    order: 14
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  mystic:
+    display: "<gradient:#9b59b6:#3498db>Мистик</gradient>"
+    suffix: " <gradient:#9b59b6:#3498db>[Мистик]</gradient>"
+    description:
+      - "<gray>Туман, звёзды и немного магии.</gray>"
+    icon: ENDER_EYE
+    rarity: epic
+    category: fun
+    cost: 2000.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 20
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  pirate:
+    display: "<gold>Пират</gold>"
+    suffix: " <gold>[Пират]</gold>"
+    description:
+      - "<gray>Йо-хо-хо и сундук монет.</gray>"
+    icon: COMPASS
+    rarity: rare
+    category: fun
+    cost: 900.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 21
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  ninja:
+    display: "<dark_gray>Ниндзя</dark_gray>"
+    suffix: " <dark_gray>[Ниндзя]</dark_gray>"
+    description:
+      - "<gray>Тихий, быстрый, незаметный.</gray>"
+    icon: IRON_SWORD
+    rarity: rare
+    category: fun
+    cost: 900.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 22
+    default: false
+    enabled: true
+    animation:
+      enabled: false
+      frames: []
+      interval: 10
+      mode: loop
+  wizard:
+    display: "<blue>Волшебник</blue>"
+    suffix: " <blue>[Волшебник]</blue>"
+    description:
+      - "<gray>Кадры переливаются, как заклинание.</gray>"
+    icon: ENCHANTED_BOOK
+    rarity: epic
+    category: fun
+    cost: 0.0
+    currency: free
+    permission: "lwtitles.title.wizard"
+    duration: permanent
+    order: 23
+    default: false
+    enabled: true
+    animation:
+      enabled: true
+      frames:
+        - "<aqua>[Волшебник]</aqua>"
+        - "<blue>[Волшебник]</blue>"
+        - "<light_purple>[Волшебник]</light_purple>"
+        - "<blue>[Волшебник]</blue>"
+      interval: 8
+      mode: pingpong
+  neon_rainbow:
+    display: "<rainbow>Neon</rainbow>"
+    suffix: " <rainbow>[Neon]</rainbow>"
+    description:
+      - "<gray>Радужный титул.</gray>"
+    icon: GLOWSTONE_DUST
+    rarity: legendary
+    category: neon
+    cost: 0.0
+    currency: free
+    permission: "lwtitles.title.neon"
+    duration: permanent
+    order: 30
+    default: false
+    enabled: true
+    animation:
+      enabled: true
+      frames:
+        - "<red>[Neon]</red>"
+        - "<gold>[Neon]</gold>"
+        - "<yellow>[Neon]</yellow>"
+        - "<green>[Neon]</green>"
+        - "<aqua>[Neon]</aqua>"
+        - "<blue>[Neon]</blue>"
+        - "<light_purple>[Neon]</light_purple>"
+      interval: 10
+      mode: loop
+  neon_pulse:
+    display: "<gradient:#00ff87:#60efff>Pulse</gradient>"
+    suffix: " <gradient:#00ff87:#60efff>[Pulse]</gradient>"
+    description:
+      - "<gray>Плавное переливание неона.</gray>"
+    icon: AMETHYST_SHARD
+    rarity: epic
+    category: neon
+    cost: 3000.0
+    currency: vault
+    permission: ""
+    duration: permanent
+    order: 31
+    default: false
+    enabled: true
+    animation:
+      enabled: true
+      frames:
+        - "<gradient:#00ff87:#60efff>[Pulse]</gradient>"
+        - "<gradient:#60efff:#00ff87>[Pulse]</gradient>"
+        - "<gradient:#00ff87:#ffffff>[Pulse]</gradient>"
+        - "<gradient:#ffffff:#00ff87>[Pulse]</gradient>"
+      interval: 12
+      mode: loop
+  neon_fire:
+    display: "<gradient:#ff0000:#ffff00>Огонь</gradient>"
+    suffix: " <gradient:#ff0000:#ffff00>[Огонь]</gradient>"
+    description:
+      - "<gray>Пылающий титул на 30 дней.</gray>"
+    icon: BLAZE_POWDER
+    rarity: legendary
+    category: neon
+    cost: 5000.0
+    currency: vault
+    permission: ""
+    duration: 30d
+    order: 32
     default: false
     enabled: true
     animation:

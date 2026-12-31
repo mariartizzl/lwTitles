@@ -15,6 +15,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
+import org.bukkit.scheduler.BukkitTask
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -36,15 +37,110 @@ class MenuManager(
     private val df = DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT))
     private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm").withZone(ZoneId.systemDefault())
 
-    private val contentStart = 9
-    private val pageSize = 36
-    private val adminPageSize = 45
+    private val contentStart = 18
+    private val pageSize = 27
+    private val adminPageSize = 36
+    private var animTask: BukkitTask? = null
+    private var borderTick = 0L
 
     fun component(raw: String): Component = runCatching { mm.deserialize(raw) }.getOrElse { Component.text(raw) }
 
     private fun msg(key: String, placeholders: Map<String, String> = emptyMap()): Component = messages.text(key, placeholders)
 
     private fun fill(): Material = settings.guiFill
+
+    fun startAnimation(plugin: LwTitlesPlugin) {
+        animTask?.cancel()
+        animTask = Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
+            borderTick++
+            for (player in Bukkit.getOnlinePlayers()) {
+                val holder = player.openInventory.topInventory.holder as? MenuHolder ?: continue
+                val inv = holder.inv
+                if (settings.guiAnimatedBorder) applyBorder(inv, holder)
+                when (holder.type) {
+                    MenuType.TITLES -> refreshAnimatedTitleItems(player, holder)
+                    MenuType.ADMIN_LIST -> refreshAdminAnimatedItems(holder)
+                    else -> Unit
+                }
+            }
+        }, settings.guiBorderTicks.toLong(), settings.guiBorderTicks.toLong())
+    }
+
+    fun stopAnimation() {
+        animTask?.cancel()
+        animTask = null
+    }
+
+    private fun borderSlots(holder: MenuHolder, size: Int): List<Int> {
+        val slots = mutableListOf<Int>()
+        when (holder.type) {
+            MenuType.TITLES -> {
+                slots.addAll(0..8)
+                slots.addAll(listOf(46, 47, 50, 51, 52))
+            }
+            MenuType.ADMIN_LIST -> {
+                slots.addAll(0..8)
+                slots.addAll(listOf(46, 47, 50, 51, 52))
+            }
+            MenuType.ADMIN_ANIM -> {
+                slots.addAll(3..8)
+                slots.addAll(10..17)
+                slots.addAll(listOf(45, 46, 47, 48, 50, 51, 52, 53))
+            }
+            MenuType.CONFIRM, MenuType.ADMIN_DELETE, MenuType.ADMIN_EDIT -> {
+                if (size == 27) {
+                    slots.addAll(0..8)
+                    slots.addAll(18..26)
+                    slots.addAll(listOf(9, 17))
+                } else {
+                    slots.addAll(0..8)
+                    slots.addAll(size - 9 until size)
+                }
+            }
+        }
+        return slots
+    }
+
+    private fun applyBorder(inv: org.bukkit.inventory.Inventory, holder: MenuHolder) {
+        val palette = settings.guiPalette
+        if (palette.isEmpty()) return
+        val shift = borderTick.toInt()
+        for ((index, slot) in borderSlots(holder, inv.size).withIndex()) {
+            if (slot < 0 || slot >= inv.size) continue
+            val mat = palette[Math.floorMod(index + shift, palette.size)]
+            inv.setItem(slot, Items.make(mat, Component.text(" ")))
+        }
+    }
+
+    private fun refreshAnimatedTitleItems(player: Player, holder: MenuHolder) {
+        val selected = holder.category ?: return
+        val list = registry.sorted().filter { it.enabled && it.category == selected }
+        val start = holder.page * pageSize
+        for (i in 0 until pageSize) {
+            val title = list.getOrNull(start + i) ?: break
+            holder.inv.setItem(contentStart + i, titleItem(player, title))
+        }
+    }
+
+    private fun refreshAdminAnimatedItems(holder: MenuHolder) {
+        val list = registry.sorted()
+        val start = holder.page * adminPageSize
+        for (i in 0 until adminPageSize) {
+            val title = list.getOrNull(start + i) ?: break
+            val current = holder.inv.getItem(9 + i) ?: continue
+            val meta = current.itemMeta
+            meta.displayName(iconName(title))
+            current.itemMeta = meta
+            holder.inv.setItem(9 + i, current)
+        }
+    }
+
+    private fun iconName(title: TitleDef): Component {
+        val raw = if (settings.animationEnabled && title.animation.enabled && title.animation.frames.isNotEmpty()) {
+            titles.frameFor(title).trim()
+        } else title.display
+        return component(raw)
+    }
 
     fun openTitles(player: Player, category: String? = null, page: Int = 0) {
         val cats = settings.categories.keys.toList()
@@ -60,13 +156,16 @@ class MenuManager(
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
 
         cats.take(9).forEachIndexed { index, catId ->
             val cat = settings.categories[catId] ?: return@forEachIndexed
             val active = catId == selected
             val lore = mutableListOf<Component>()
             if (active) lore.add(msg("gui-status-active"))
-            inv.setItem(index, Items.make(cat.icon, component(cat.display), lore))
+            val slot = 9 + index
+            val item = if (active) Items.make(cat.icon, component(cat.display), lore) else Items.make(cat.icon, component(cat.display), lore)
+            inv.setItem(slot, item)
         }
 
         val start = safePage * pageSize
@@ -121,7 +220,7 @@ class MenuManager(
                 lore.add(msg("lore-click-buy"))
             }
         }
-        return Items.make(title.icon, component(title.display), lore, title.customModelData)
+        return Items.make(title.icon, iconName(title), lore, title.customModelData)
     }
 
     fun openConfirm(player: Player, titleId: String, page: Int) {
@@ -131,6 +230,7 @@ class MenuManager(
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
         inv.setItem(13, Items.make(title.icon, component(title.display), title.description.map { component(it) } + msg("gui-status-buy", mapOf("price" to priceText(title)))))
         inv.setItem(11, Items.make(Material.LIME_WOOL, msg("gui-confirm-buy")))
         inv.setItem(15, Items.make(Material.RED_WOOL, msg("gui-cancel")))
@@ -146,6 +246,7 @@ class MenuManager(
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
         val start = safePage * adminPageSize
         for (i in 0 until adminPageSize) {
             val title = list.getOrNull(start + i) ?: break
@@ -157,7 +258,7 @@ class MenuManager(
             lore.add(component("<gray>enabled: ${title.enabled}</gray>"))
             lore.add(component("<gray>animation: ${title.animation.enabled}</gray>"))
             lore.add(msg("lore-click-edit"))
-            inv.setItem(i, Items.make(title.icon, component(title.display), lore, title.customModelData))
+            inv.setItem(9 + i, Items.make(title.icon, iconName(title), lore, title.customModelData))
         }
         if (safePage > 0) inv.setItem(45, Items.make(Material.ARROW, msg("gui-prev")))
         if (safePage < maxPage) inv.setItem(53, Items.make(Material.ARROW, msg("gui-next")))
@@ -169,30 +270,31 @@ class MenuManager(
     fun openAdminEdit(player: Player, titleId: String) {
         val title = registry.get(titleId) ?: return
         val holder = MenuHolder(MenuType.ADMIN_EDIT, data = titleId)
-        val inv = Bukkit.createInventory(holder, 27, msg("gui-edit", mapOf("title" to title.id)))
+        val inv = Bukkit.createInventory(holder, 54, msg("gui-edit", mapOf("title" to title.id)))
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
         fun put(slot: Int, material: Material, key: String, value: String, hint: String = "hint-edit") {
             inv.setItem(slot, Items.make(material, msg(key, mapOf("value" to value)), listOf(msg(hint))))
         }
-        put(0, Material.NAME_TAG, "gui-field-display", title.display)
-        put(1, Material.BOOK, "gui-field-suffix", title.suffix)
-        inv.setItem(2, Items.make(Material.WRITTEN_BOOK, msg("gui-field-description"), title.description.map { component(it) } + msg("hint-edit")))
-        put(3, title.icon, "gui-field-icon", title.icon.name)
-        put(4, Material.NETHER_STAR, "gui-field-rarity", settings.rarities[title.rarity]?.display ?: title.rarity, "hint-cycle")
-        put(5, Material.CHEST, "gui-field-category", settings.categories[title.category]?.display ?: title.category, "hint-cycle")
-        put(6, Material.GOLD_INGOT, "gui-field-cost", df.format(title.cost))
-        put(7, Material.EMERALD, "gui-field-currency", messages.plain("currency-${title.currency}"), "hint-cycle")
-        put(8, Material.TRIPWIRE_HOOK, "gui-field-permission", title.permission.ifBlank { "-" })
-        put(9, Material.CLOCK, "gui-field-duration", durationText(title))
-        put(10, Material.COMPARATOR, "gui-field-order", title.order.toString())
-        put(11, Material.LEVER, "gui-field-default", messages.plain(if (title.default) "yes" else "no"), "hint-toggle")
-        put(12, Material.REDSTONE_TORCH, "gui-field-enabled", messages.plain(if (title.enabled) "yes" else "no"), "hint-toggle")
-        put(13, Material.FIREWORK_STAR, "gui-field-animation", messages.plain(if (title.animation.enabled) "yes" else "no"))
-        put(15, Material.PAPER, "gui-copy", "")
-        put(16, Material.BARRIER, "gui-delete", "")
-        put(22, Material.ARROW, "gui-back", "")
+        put(9, Material.NAME_TAG, "gui-field-display", title.display)
+        put(10, Material.BOOK, "gui-field-suffix", title.suffix)
+        inv.setItem(11, Items.make(Material.WRITTEN_BOOK, msg("gui-field-description"), title.description.map { component(it) } + msg("hint-edit")))
+        put(12, title.icon, "gui-field-icon", title.icon.name)
+        put(13, Material.NETHER_STAR, "gui-field-rarity", settings.rarities[title.rarity]?.display ?: title.rarity, "hint-cycle")
+        put(14, Material.CHEST, "gui-field-category", settings.categories[title.category]?.display ?: title.category, "hint-cycle")
+        put(15, Material.GOLD_INGOT, "gui-field-cost", df.format(title.cost))
+        put(16, Material.EMERALD, "gui-field-currency", messages.plain("currency-${title.currency}"), "hint-cycle")
+        put(17, Material.TRIPWIRE_HOOK, "gui-field-permission", title.permission.ifBlank { "-" })
+        put(18, Material.CLOCK, "gui-field-duration", durationText(title))
+        put(19, Material.COMPARATOR, "gui-field-order", title.order.toString())
+        put(20, Material.LEVER, "gui-field-default", messages.plain(if (title.default) "yes" else "no"), "hint-toggle")
+        put(21, Material.REDSTONE_TORCH, "gui-field-enabled", messages.plain(if (title.enabled) "yes" else "no"), "hint-toggle")
+        put(22, Material.FIREWORK_STAR, "gui-field-animation", messages.plain(if (title.animation.enabled) "yes" else "no"))
+        put(24, Material.PAPER, "gui-copy", "")
+        put(25, Material.BARRIER, "gui-delete", "")
+        put(40, Material.ARROW, "gui-back", "")
         player.openInventory(inv)
     }
 
@@ -204,6 +306,7 @@ class MenuManager(
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
         inv.setItem(0, Items.make(if (anim.enabled) Material.LIME_DYE else Material.GRAY_DYE, msg("gui-anim-enabled", mapOf("value" to messages.plain(if (anim.enabled) "yes" else "no"))), listOf(msg("hint-toggle"))))
         inv.setItem(1, Items.make(Material.CLOCK, msg("gui-anim-interval", mapOf("value" to anim.interval.toString())), listOf(msg("hint-edit"))))
         inv.setItem(2, Items.make(Material.COMPARATOR, msg("gui-anim-mode", mapOf("value" to anim.mode)), listOf(msg("hint-cycle"))))
@@ -222,6 +325,7 @@ class MenuManager(
         holder.inv = inv
         val filler = Items.make(fill(), Component.text(" "))
         for (i in 0 until inv.size) inv.setItem(i, filler)
+        applyBorder(inv, holder)
         inv.setItem(13, Items.make(title.icon, component(title.display), listOf(component("<gray>id: ${title.id}</gray>"))))
         inv.setItem(11, Items.make(Material.LIME_WOOL, msg("gui-confirm-buy")))
         inv.setItem(15, Items.make(Material.RED_WOOL, msg("gui-cancel")))
@@ -241,8 +345,8 @@ class MenuManager(
 
     private fun handleTitlesClick(player: Player, holder: MenuHolder, slot: Int) {
         val selected = holder.category ?: "general"
-        if (slot in 0..8) {
-            val catId = settings.categories.keys.toList().getOrNull(slot) ?: return
+        if (slot in 9..17) {
+            val catId = settings.categories.keys.toList().getOrNull(slot - 9) ?: return
             openTitles(player, catId, 0)
             return
         }
@@ -318,8 +422,8 @@ class MenuManager(
     }
 
     private fun handleAdminListClick(player: Player, holder: MenuHolder, slot: Int) {
-        if (slot in 0 until adminPageSize) {
-            val title = registry.sorted().getOrNull(holder.page * adminPageSize + slot) ?: return
+        if (slot in 9 until 9 + adminPageSize) {
+            val title = registry.sorted().getOrNull(holder.page * adminPageSize + (slot - 9)) ?: return
             openAdminEdit(player, title.id)
             return
         }
@@ -353,59 +457,59 @@ class MenuManager(
             if (reopen) openAdminEdit(player, id)
         }
         when (slot) {
-            0 -> askField(player, "display", title.display, onCancel = { openAdminEdit(player, id) }) { save(title.copy(display = it)) }
-            1 -> askField(player, "suffix", title.suffix, onCancel = { openAdminEdit(player, id) }) { save(title.copy(suffix = it)) }
-            2 -> askField(player, "description", title.description.joinToString("|"), onCancel = { openAdminEdit(player, id) }) {
+            9 -> askField(player, "display", title.display, onCancel = { openAdminEdit(player, id) }) { save(title.copy(display = it)) }
+            10 -> askField(player, "suffix", title.suffix, onCancel = { openAdminEdit(player, id) }) { save(title.copy(suffix = it)) }
+            11 -> askField(player, "description", title.description.joinToString("|"), onCancel = { openAdminEdit(player, id) }) {
                 save(title.copy(description = if (it.isBlank()) emptyList() else it.split("|").map { s -> s.trim() }))
             }
-            3 -> askField(player, "icon", title.icon.name, onCancel = { openAdminEdit(player, id) }) { raw ->
+            12 -> askField(player, "icon", title.icon.name, onCancel = { openAdminEdit(player, id) }) { raw ->
                 val mat = runCatching { Material.matchMaterial(raw.uppercase()) }.getOrNull()
                 if (mat == null || !mat.isItem || mat.isAir) {
                     messages.send(player, "invalid-material")
                     openAdminEdit(player, id)
                 } else save(title.copy(icon = mat))
             }
-            4 -> {
+            13 -> {
                 val keys = settings.rarities.keys.toList()
                 val next = keys[(keys.indexOf(title.rarity) + 1).mod(keys.size.coerceAtLeast(1))]
                 save(title.copy(rarity = next))
             }
-            5 -> {
+            14 -> {
                 val keys = settings.categories.keys.toList()
                 val next = keys[(keys.indexOf(title.category) + 1).mod(keys.size.coerceAtLeast(1))]
                 save(title.copy(category = next))
             }
-            6 -> askField(player, "cost", df.format(title.cost), onCancel = { openAdminEdit(player, id) }) { raw ->
+            15 -> askField(player, "cost", df.format(title.cost), onCancel = { openAdminEdit(player, id) }) { raw ->
                 val value = raw.toDoubleOrNull()
                 if (value == null || value < 0) {
                     messages.send(player, "invalid-number")
                     openAdminEdit(player, id)
                 } else save(title.copy(cost = value))
             }
-            7 -> {
+            16 -> {
                 val list = listOf("vault", "playerpoints", "free")
                 val next = list[(list.indexOf(title.currency) + 1).mod(list.size)]
                 save(title.copy(currency = next))
             }
-            8 -> askField(player, "permission", title.permission, onCancel = { openAdminEdit(player, id) }) { save(title.copy(permission = if (it == "-") "" else it)) }
-            9 -> askField(player, "duration", registry.formatDuration(title.durationSeconds), onCancel = { openAdminEdit(player, id) }) { raw ->
+            17 -> askField(player, "permission", title.permission, onCancel = { openAdminEdit(player, id) }) { save(title.copy(permission = if (it == "-") "" else it)) }
+            18 -> askField(player, "duration", registry.formatDuration(title.durationSeconds), onCancel = { openAdminEdit(player, id) }) { raw ->
                 val parsed = registry.parseDuration(raw)
                 if (parsed.isFailure) {
                     messages.send(player, "invalid-duration")
                     openAdminEdit(player, id)
                 } else save(title.copy(durationSeconds = parsed.getOrNull()))
             }
-            10 -> askField(player, "order", title.order.toString(), onCancel = { openAdminEdit(player, id) }) { raw ->
+            19 -> askField(player, "order", title.order.toString(), onCancel = { openAdminEdit(player, id) }) { raw ->
                 val value = raw.toIntOrNull()
                 if (value == null) {
                     messages.send(player, "invalid-number")
                     openAdminEdit(player, id)
                 } else save(title.copy(order = value))
             }
-            11 -> save(title.copy(default = !title.default))
-            12 -> save(title.copy(enabled = !title.enabled))
-            13 -> openAnimEditor(player, id)
-            15 -> askId(player) { newId ->
+            20 -> save(title.copy(default = !title.default))
+            21 -> save(title.copy(enabled = !title.enabled))
+            22 -> openAnimEditor(player, id)
+            24 -> askId(player) { newId ->
                 if (registry.copy(id, newId)) {
                     messages.send(player, "title-copied", mapOf("title" to newId))
                     openAdminEdit(player, newId)
@@ -413,8 +517,8 @@ class MenuManager(
                     messages.send(player, "title-exists")
                 }
             }
-            16 -> openDeleteConfirm(player, id)
-            22 -> openAdminList(player)
+            25 -> openDeleteConfirm(player, id)
+            40 -> openAdminList(player)
         }
     }
 

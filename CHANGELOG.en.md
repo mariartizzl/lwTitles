@@ -2,6 +2,15 @@
 
 Notable lwTitles changes. Newest first.
 
+## 1.1.0
+
+- Fixed chat format: messages no longer vanish because template parts were appended without reassignment.
+- Animated border for all menus: palette `gui.palette`, speed `gui.border-ticks`, toggle `gui.animated-border`.
+- Animated title icons in the menu also cycle through frames.
+- Categories moved to a dedicated menu row (up to 9 categories).
+- 18 default titles across 4 categories: general, ranks, styles, neon.
+- CI/CD: build on every push, tag release with GitHub and Modrinth publishing.
+
 ## 1.0.1
 
 - JDBC drivers (sqlite-jdbc, mysql-connector-j) moved out of the jar into `libraries:` in `plugin.yml`; Paper downloads them on startup. Jar size dropped from 18.7 MB to 1.95 MB.

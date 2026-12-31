@@ -3,7 +3,7 @@
 ![Paper](https://img.shields.io/badge/Paper-1.21.11-2b7a78?style=flat-square)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.3.21-7f52ff?style=flat-square&logo=kotlin&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ed8b00?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.0.1-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.1.0-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 [Russian version](README.md)
@@ -12,12 +12,14 @@ Title plugin for Paper 1.21.11. A title goes after the player's nickname and is 
 
 ## Features
 
+- 18 default titles across 4 categories: general, ranks, styles, neon. Animated and gradient titles included.
+
 - One active title per player.
 - Economy: Vault, PlayerPoints or free. Currency is set per title.
 - Duration: permanent or timed (`7d`, `12h`, `30m`). Expired titles are removed automatically.
 - Categories, rarities, icons, descriptions, sort order.
 - Animation: a list of MiniMessage frames, tick interval, `loop` and `pingpong` modes.
-- Player menu: categories, pages, purchase confirmation, equip and remove.
+- Player menu: categories, pages, purchase confirmation, equip and remove. Animated menu border with configurable palette (`gui.palette`, `gui.animated-border`).
 - Admin menu: create, copy, delete and edit every field through chat and anvil prompts.
 - Storage: SQLite by default, MySQL via config. Database calls run off the main thread.
 - Locales `ru` and `en` in `messages.yml`.
@@ -25,7 +27,7 @@ Title plugin for Paper 1.21.11. A title goes after the player's nickname and is 
 
 ## Installation
 
-1. Download `lwTitles-1.0.1.jar` from releases.
+1. Download `lwTitles-1.1.0.jar` from releases.
 2. Put it in `plugins/`.
 3. Restart the server.
 4. Run `/titles`.

@@ -64,21 +64,22 @@ class RenderService(
     }
 
     private fun compose(format: String, name: Component, suffix: Component, message: Component): Component {
-        if (!format.contains('{')) return mm.deserialize(format)
-        val result = Component.empty()
+        if (!format.contains('{')) return mm.deserialize(format).append(message)
+        var result: Component = Component.empty()
         var last = 0
         for (match in tokenRegex.findAll(format)) {
             if (match.range.first > last) {
-                result.append(mm.deserialize(format.substring(last, match.range.first)))
+                result = result.append(mm.deserialize(format.substring(last, match.range.first)))
             }
-            when (match.groupValues[1]) {
+            result = when (match.groupValues[1]) {
                 "name" -> result.append(name)
                 "suffix" -> result.append(suffix)
                 "message" -> result.append(message)
+                else -> result
             }
             last = match.range.last + 1
         }
-        if (last < format.length) result.append(mm.deserialize(format.substring(last)))
+        if (last < format.length) result = result.append(mm.deserialize(format.substring(last)))
         return result
     }
 }

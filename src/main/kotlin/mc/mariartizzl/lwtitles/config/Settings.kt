@@ -53,6 +53,12 @@ class Settings(private val plugin: JavaPlugin) {
         private set
     var guiFill: Material = Material.GRAY_STAINED_GLASS_PANE
         private set
+    var guiAnimatedBorder: Boolean = true
+        private set
+    var guiBorderTicks: Int = 10
+        private set
+    var guiPalette: List<Material> = emptyList()
+        private set
     var guiPrevSlot: Int = 45
         private set
     var guiRemoveSlot: Int = 48
@@ -86,6 +92,21 @@ class Settings(private val plugin: JavaPlugin) {
         emptyTitle = cfg.getString("display.empty-title", "") ?: ""
         animationEnabled = cfg.getBoolean("animation.enabled", true)
         guiFill = material(cfg.getString("gui.fill", "GRAY_STAINED_GLASS_PANE"), Material.GRAY_STAINED_GLASS_PANE)
+        guiAnimatedBorder = cfg.getBoolean("gui.animated-border", true)
+        guiBorderTicks = cfg.getInt("gui.border-ticks", 10).coerceAtLeast(1)
+        val palette = cfg.getStringList("gui.palette").mapNotNull { name ->
+            runCatching { Material.matchMaterial(name.uppercase()) }.getOrNull()
+        }.filter { it.isItem && it != Material.AIR }
+        guiPalette = palette.ifEmpty {
+            listOf(
+                Material.PURPLE_STAINED_GLASS_PANE,
+                Material.MAGENTA_STAINED_GLASS_PANE,
+                Material.PINK_STAINED_GLASS_PANE,
+                Material.LIGHT_BLUE_STAINED_GLASS_PANE,
+                Material.CYAN_STAINED_GLASS_PANE,
+                Material.WHITE_STAINED_GLASS_PANE,
+            )
+        }
         guiPrevSlot = cfg.getInt("gui.prev-slot", 45)
         guiRemoveSlot = cfg.getInt("gui.remove-slot", 48)
         guiCloseSlot = cfg.getInt("gui.close-slot", 49)

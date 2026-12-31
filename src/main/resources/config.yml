@@ -26,6 +26,15 @@ animation:
 
 gui:
   fill: GRAY_STAINED_GLASS_PANE
+  animated-border: true
+  border-ticks: 10
+  palette:
+    - PURPLE_STAINED_GLASS_PANE
+    - MAGENTA_STAINED_GLASS_PANE
+    - PINK_STAINED_GLASS_PANE
+    - LIGHT_BLUE_STAINED_GLASS_PANE
+    - CYAN_STAINED_GLASS_PANE
+    - WHITE_STAINED_GLASS_PANE
   prev-slot: 45
   remove-slot: 48
   close-slot: 49
@@ -36,6 +45,18 @@ categories:
     display: "<white>Общие</white>"
     icon: CHEST
     order: 1
+  ranks:
+    display: "<aqua>Ранги</aqua>"
+    icon: NETHERITE_SWORD
+    order: 2
+  fun:
+    display: "<light_purple>Стили</light_purple>"
+    icon: FIREWORK_STAR
+    order: 3
+  neon:
+    display: "<gold>Неон</gold>"
+    icon: GLOWSTONE_DUST
+    order: 4
 
 rarities:
   common:
