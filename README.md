@@ -1,5 +1,7 @@
 # lwTitles
 
+[English version](README.en.md)
+
 ![Paper](https://img.shields.io/badge/Paper-1.21.11-2b7a78?style=flat-square)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.3.21-7f52ff?style=flat-square&logo=kotlin&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ed8b00?style=flat-square)

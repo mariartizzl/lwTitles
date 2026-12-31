@@ -1,5 +1,7 @@
 # Changelog
 
+[English version](CHANGELOG.en.md)
+
 Все заметные изменения lwTitles. Формат по версиям, новые изменения сверху.
 
 ## 1.0.1
